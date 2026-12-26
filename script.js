@@ -1,0 +1,74 @@
+(() => {
+  const form = document.querySelector('#reserve-form');
+  const status = document.querySelector('#form-status');
+  const submit = form.querySelector('button[type="submit"]');
+  const setStatus = (message, error = false) => {
+    status.textContent = message;
+    status.classList.toggle('error', error);
+  };
+  const endpoint = new URL('api/reserve', document.baseURI);
+  let ready = false;
+  async function checkAvailability() {
+    submit.disabled = true;
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (data.ready !== true) throw new Error();
+      ready = true;
+      submit.disabled = false;
+    } catch {
+      setStatus('Online reservations are not active yet. Please check back soon.', true);
+    }
+  }
+  checkAvailability();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!ready) return;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const full_name = String(data.get('full_name')).trim();
+    const phone = String(data.get('phone')).trim();
+    const email = String(data.get('email')).trim();
+    if (full_name.length < 2) {
+      setStatus('Please enter your full name.', true);
+      form.elements.full_name.focus();
+      return;
+    }
+    if (!/^[+\d\s().-]{7,30}$/.test(phone) || phone.replace(/\D/g, '').length < 7) {
+      setStatus('Please enter a valid phone number, including your country code.', true);
+      form.elements.phone.focus();
+      return;
+    }
+    const params = new URLSearchParams(location.search);
+    const campaign = {};
+    for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+      if (params.has(key)) campaign[key] = params.get(key).slice(0, 200);
+    }
+    submit.disabled = true;
+    setStatus('Submitting your reservation…');
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({full_name, phone, email, consent: data.get('consent') === 'on', website: data.get('website'), ...campaign})
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(result.error || 'Unable to submit your request. Please try again.');
+      form.reset();
+      setStatus('Thank you! Your interest has been registered. We will contact you when the shipment is available.');
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({event:'reservation_complete',product:'kera_coffee_vegan'});
+    } catch (error) {
+      setStatus(error.message || 'Unable to submit your request. Please try again.', true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  document.querySelectorAll('[data-dialog]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.dialog).showModal()));
+  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+  const sticky = document.querySelector('.mobile-cta');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => sticky.classList.toggle('hidden', entries[0].isIntersecting), {threshold: .1});
+    observer.observe(document.getElementById('reserve'));
+  }
+})();
