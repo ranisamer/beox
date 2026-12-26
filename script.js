@@ -75,6 +75,10 @@
     const updateComparison = () => {
       const value = Math.max(0, Math.min(100, Number(comparisonRange.value)));
       comparison.style.setProperty('--split', value + '%');
+      // Each original panel stays proportional and scales only enough to cover
+      // its allocated area, preventing the empty bands when it expands.
+      comparison.style.setProperty('--before-scale', String(Math.max(1, value / (517 / 1254 * 100))));
+      comparison.style.setProperty('--after-scale', String(Math.max(1, (100 - value) / (737 / 1254 * 100))));
       comparisonRange.setAttribute('aria-valuetext', Math.round(value) + ' percent before, ' + Math.round(100 - value) + ' percent after');
       beforeLabel.style.opacity = value < 26 ? '0' : '1';
       afterLabel.style.opacity = value > 74 ? '0' : '1';
@@ -85,6 +89,11 @@
       if (!(event.key in steps)) return;
       event.preventDefault();
       comparisonRange.value = Math.max(0, Math.min(100, Number(comparisonRange.value) + steps[event.key]));
+      updateComparison();
+    });
+    const reset = document.getElementById('comparison-reset');
+    if (reset) reset.addEventListener('click', () => {
+      comparisonRange.value = '41.23';
       updateComparison();
     });
     updateComparison();
