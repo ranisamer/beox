@@ -75,11 +75,18 @@
     const updateComparison = () => {
       const value = Math.max(0, Math.min(100, Number(comparisonRange.value)));
       comparison.style.setProperty('--split', value + '%');
-      comparisonRange.setAttribute('aria-valuetext', value + ' percent before, ' + (100 - value) + ' percent after');
+      comparisonRange.setAttribute('aria-valuetext', Math.round(value) + ' percent before, ' + Math.round(100 - value) + ' percent after');
       beforeLabel.style.opacity = value < 26 ? '0' : '1';
       afterLabel.style.opacity = value > 74 ? '0' : '1';
     };
     comparisonRange.addEventListener('input', updateComparison);
+    comparisonRange.addEventListener('keydown', (event) => {
+      const steps = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1};
+      if (!(event.key in steps)) return;
+      event.preventDefault();
+      comparisonRange.value = Math.max(0, Math.min(100, Number(comparisonRange.value) + steps[event.key]));
+      updateComparison();
+    });
     updateComparison();
   }
   const sticky = document.querySelector('.mobile-cta');
