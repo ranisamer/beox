@@ -18,7 +18,7 @@
       ready = true;
       submit.disabled = false;
     } catch {
-      setStatus('Online reservations are not active yet. Please check back soon.', true);
+      setStatus('The waitlist is not open yet. Please check back soon.', true);
     }
   }
   checkAvailability();
@@ -46,7 +46,7 @@
       if (params.has(key)) campaign[key] = params.get(key).slice(0, 200);
     }
     submit.disabled = true;
-    setStatus('Submitting your reservation…');
+    setStatus('Joining the waitlist…');
     try {
       const response = await fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -55,7 +55,7 @@
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(result.error || 'Unable to submit your request. Please try again.');
       form.reset();
-      setStatus('Thank you! Your interest has been registered. We will contact you when the shipment is available.');
+      setStatus('You’re on the waitlist! We’ll contact you when the shipment is available.');
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({event:'reservation_complete',product:'kera_coffee_vegan'});
     } catch (error) {
@@ -66,9 +66,25 @@
   });
   document.querySelectorAll('[data-dialog]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.dialog).showModal()));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+  // Native range keeps pointer, touch and keyboard input accessible.
+  const comparison = document.getElementById('hair-comparison');
+  const comparisonRange = document.getElementById('comparison-range');
+  if (comparison && comparisonRange) {
+    const beforeLabel = comparison.querySelector('.label-before');
+    const afterLabel = comparison.querySelector('.label-after');
+    const updateComparison = () => {
+      const value = Math.max(0, Math.min(100, Number(comparisonRange.value)));
+      comparison.style.setProperty('--split', value + '%');
+      comparisonRange.setAttribute('aria-valuetext', value + ' percent before, ' + (100 - value) + ' percent after');
+      beforeLabel.style.opacity = value < 26 ? '0' : '1';
+      afterLabel.style.opacity = value > 74 ? '0' : '1';
+    };
+    comparisonRange.addEventListener('input', updateComparison);
+    updateComparison();
+  }
   const sticky = document.querySelector('.mobile-cta');
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => sticky.classList.toggle('hidden', entries[0].isIntersecting), {threshold: .1});
-    observer.observe(document.getElementById('reserve'));
+    observer.observe(form);
   }
 })();
