@@ -83,3 +83,10 @@
   .hero-art img{object-fit:contain;object-position:center}
   .hero-tag{display:none}
 }
+
+/* Original BEOX brand logo; only the empty image margins are cropped. */
+.wordmark{display:inline-flex;align-items:center;flex-shrink:0;gap:0}
+.wordmark .wordmark-image{position:relative;display:block;width:150px;aspect-ratio:271 / 78;overflow:hidden;mix-blend-mode:multiply}
+.wordmark-image img{position:absolute;top:0;left:0;width:138.7454%;height:auto;max-width:none;transform:translate(-8.24468%,-10.48387%);filter:brightness(1.09) contrast(1.08)}
+.footer .wordmark .wordmark-image{width:118px}
+@media(max-width:760px){.header .wordmark .wordmark-image{width:122px}.footer .wordmark .wordmark-image{width:108px}}
