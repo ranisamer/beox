@@ -120,9 +120,9 @@ if (typeof document !== 'undefined') (() => {
   const updateComparison = () => {
     const value = Math.max(0, Math.min(100, Number(range.value)));
     comparison.style.setProperty('--split', value + '%');
-    range.setAttribute('aria-valuetext', value + ' percent before, ' + (100 - value) + ' percent after');
-    comparison.querySelector('.label-before').style.opacity = value < 28 ? '0' : '1';
-    comparison.querySelector('.label-after').style.opacity = value > 72 ? '0' : '1';
+    range.setAttribute('aria-valuetext', value + ' percent after, ' + (100 - value) + ' percent before');
+    comparison.querySelector('.label-before').style.opacity = value > 72 ? '0' : '1';
+    comparison.querySelector('.label-after').style.opacity = value < 28 ? '0' : '1';
   };
   range.addEventListener('input', updateComparison);
   byId('comparison-reset').addEventListener('click', () => {
